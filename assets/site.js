@@ -68,20 +68,47 @@ document.documentElement.classList.add('js');
     tic(); setInterval(tic, 1000);
   }
 
-  // lecteur vidéo en plein écran
+  // partage natif (téléphone) : la vidéo elle-même si possible, sinon le lien
+  var partagerNatif = function (mp4, titre, page) {
+    var texte = titre + ' · STC Educazione 2B';
+    var parLien = function () { return navigator.share({ title: texte, text: texte, url: page }).catch(function () {}); };
+    if (navigator.canShare && window.File) {
+      return fetch(mp4).then(function (r) { return r.blob(); }).then(function (bl) {
+        var f = new File([bl], mp4.split('/').pop(), { type: 'video/mp4' });
+        if (navigator.canShare({ files: [f] })) return navigator.share({ files: [f], title: texte, text: texte + ' ' + page });
+        return parLien();
+      }).catch(function (e) { if (!e || e.name !== 'AbortError') return parLien(); });
+    }
+    return parLien();
+  };
+  document.querySelectorAll('[data-partager-video]').forEach(function (b) {
+    if (!navigator.share) return;
+    b.hidden = false;
+    b.addEventListener('click', function () { partagerNatif(b.getAttribute('data-partager-video'), b.getAttribute('data-titre'), b.getAttribute('data-page')); });
+  });
+
+  // lecteur vidéo en plein écran, avec partage
   var lect = document.querySelector('.lecteur');
   if (lect) {
-    var v = lect.querySelector('video');
+    var v = lect.querySelector('video'), cour = {};
+    var wa = lect.querySelector('.lp-wa'), fb = lect.querySelector('.lp-fb'), cp = lect.querySelector('.lp-copier'), nat = lect.querySelector('.lp-natif'), dl = lect.querySelector('.lp-dl');
+    if (navigator.share && nat) { nat.hidden = false; nat.addEventListener('click', function () { partagerNatif(cour.mp4, cour.titre, cour.page); }); }
     document.querySelectorAll('[data-video]').forEach(function (b) {
       b.addEventListener('click', function () {
-        v.src = b.getAttribute('data-video'); v.poster = b.getAttribute('data-poster') || '';
+        cour = { mp4: b.getAttribute('data-video'), titre: b.getAttribute('data-titre') || 'Vidéo', page: b.getAttribute('data-page') || location.href };
+        v.src = cour.mp4; v.poster = b.getAttribute('data-poster') || '';
+        var t = encodeURIComponent(cour.titre + ' · STC Educazione 2B ');
+        if (wa) wa.href = 'https://wa.me/?text=' + t + encodeURIComponent(cour.page);
+        if (fb) fb.href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(cour.page);
+        if (cp) cp.setAttribute('data-copier', cour.page);
+        if (dl) dl.href = cour.mp4;
         lect.classList.add('on'); v.play().catch(function () {});
       });
     });
     var fermer = function () { v.pause(); v.removeAttribute('src'); v.load(); lect.classList.remove('on'); };
-    lect.querySelector('button').addEventListener('click', fermer);
+    lect.querySelector('.fermer-lecteur').addEventListener('click', fermer);
     lect.addEventListener('click', function (e) { if (e.target === lect) fermer(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fermer(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && lect.classList.contains('on')) fermer(); });
   }
 
   // sommaire : section en cours de lecture
