@@ -538,3 +538,15 @@ section[id],[id]{scroll-margin-top:150px}
 .cadre-video video{max-height:82vh;width:auto;max-width:100%;background:#000}
 .page-video aside{display:flex;flex-direction:column;gap:26px;position:sticky;top:150px}
 @media (max-width:1020px){.page-video{grid-template-columns:1fr}.page-video aside{position:static}.cadre-video video{max-height:75vh}}
+
+/* bibliothèque de textes */
+.h-doc{font-size:clamp(30px,3.4vw,44px);margin:46px 0 16px;border-bottom:5px solid var(--noir);padding-bottom:8px}
+.docs-liste{display:flex;flex-direction:column;gap:12px}
+.doc-l{display:grid;grid-template-columns:64px 1fr 44px;gap:16px;align-items:center;background:#fff;border:4px solid var(--noir);padding:12px 14px;text-decoration:none;box-shadow:6px 6px 0 var(--noir);transition:transform .15s var(--ease),box-shadow .15s var(--ease)}
+.doc-l:hover{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--rouge)}
+.doc-l .fmt{font:400 18px/1 Anton,Impact,sans-serif;background:var(--rouge);color:#fff;text-align:center;padding:12px 4px 9px}
+.doc-l b{display:block;font-weight:800;font-size:16.5px;line-height:1.3}
+.doc-l small{display:block;font-size:13.5px;color:#555;margin-top:2px}
+.doc-l .dl{font:400 28px Anton,Impact,sans-serif;color:var(--rouge);text-align:center;transition:transform .2s}
+.doc-l:hover .dl{transform:translateY(4px)}
+@media (max-width:640px){.doc-l{grid-template-columns:50px 1fr 28px;gap:10px}.doc-l .fmt{font-size:15px}}
