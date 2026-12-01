@@ -45,6 +45,9 @@ document.documentElement.classList.add('js');
     vus.forEach(function (el) { io.observe(el); });
   } else vus.forEach(function (el) { el.classList.add('in'); });
 
+  // ancre au chargement : on se recale une fois les polices et images chargées
+  if (location.hash.length > 1) window.addEventListener('load', function () { var c = document.getElementById(location.hash.slice(1)); if (c) setTimeout(function () { c.scrollIntoView(); }, 60); });
+
   // entrée du titre principal
   var hero = document.querySelector('.hero');
   if (hero) requestAnimationFrame(function () { setTimeout(function () { hero.classList.add('go'); }, 80); });
